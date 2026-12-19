@@ -3,6 +3,7 @@
 
 #include <string>
 
+// A customer is fixed once created, so there are getters but no setters.
 class Customer
 {
 private:
@@ -12,11 +13,12 @@ private:
 
 public:
     Customer();
-    Customer(std::string id, std::string name, std::string phone);
+    Customer(const std::string& id, const std::string& name, const std::string& phone);
 
-    std::string getId() const;
-    std::string getName() const;
-    std::string getPhone() const;
+    // Return by const reference so reading a field does not copy the string.
+    const std::string& getId() const;
+    const std::string& getName() const;
+    const std::string& getPhone() const;
 };
 
 #endif
