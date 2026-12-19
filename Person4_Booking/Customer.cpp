@@ -1,31 +1,11 @@
 #include "Customer.h"
 using namespace std;
 
-Customer::Customer()
-{
-    customerId = "";
-    name = "";
-    phone = "";
-}
+Customer::Customer() {}
 
-Customer::Customer(string id, string name, string phone)
-{
-    customerId = id;
-    this->name = name;
-    this->phone = phone;
-}
+Customer::Customer(const string& id, const string& name, const string& phone)
+    : customerId(id), name(name), phone(phone) {}
 
-string Customer::getId() const
-{
-    return customerId;
-}
-
-string Customer::getName() const
-{
-    return name;
-}
-
-string Customer::getPhone() const
-{
-    return phone;
-}
+const string& Customer::getId() const { return customerId; }
+const string& Customer::getName() const { return name; }
+const string& Customer::getPhone() const { return phone; }
