@@ -4,21 +4,6 @@
 #include <string>
 #include "DynamicArray.h"
 
-// ---------------------------------------------------------------
-// HashMap<V>: manually implemented hash table with string keys.
-//
-// COLLISION HANDLING: separate chaining.
-// The table is an array of "buckets"; each bucket is a linked list
-// of nodes. If two keys hash to the same bucket, they simply sit in
-// the same list.
-//
-//   bucket 0: nullptr
-//   bucket 1: [key A] -> [key B]     (A and B collided)
-//   bucket 2: [key C]
-//
-// When the table gets too full (load factor > 0.75) it doubles in
-// size and every node is moved to its new bucket ("rehashing").
-// ---------------------------------------------------------------
 template <typename V>
 class HashMap {
 private:
