@@ -1,56 +1,27 @@
 #include "Booking.h"
 using namespace std;
 
-Booking::Booking()
-{
-    bookingId = "";
-    eventId = "";
-    status = Cancelled;
-    sequence = 0;
-}
+Booking::Booking() : status(Cancelled), sequence(0) {}
 
-Booking::Booking(string bookingId, Customer customer, string eventId,
+Booking::Booking(const string& bookingId, const Customer& customer, const string& eventId,
                  BookingStatus status, int sequence)
-{
-    this->bookingId = bookingId;
-    this->customer = customer;
-    this->eventId = eventId;
-    this->status = status;
-    this->sequence = sequence;
-}
+    : bookingId(bookingId), customer(customer), eventId(eventId),
+      status(status), sequence(sequence) {}
 
-string Booking::getBookingId() const
-{
-    return bookingId;
-}
-
-Customer Booking::getCustomer() const
-{
-    return customer;
-}
-
-string Booking::getEventId() const
-{
-    return eventId;
-}
-
-BookingStatus Booking::getStatus() const
-{
-    return status;
-}
-
-int Booking::getSequence() const
-{
-    return sequence;
-}
+const string& Booking::getBookingId() const { return bookingId; }
+const Customer& Booking::getCustomer() const { return customer; }
+const string& Booking::getEventId() const { return eventId; }
+BookingStatus Booking::getStatus() const { return status; }
+int Booking::getSequence() const { return sequence; }
 
 string Booking::getStatusText() const
 {
-    if (status == Confirmed)
-        return "Confirmed";
-    if (status == Waiting)
-        return "Waiting";
-    return "Cancelled";
+    switch (status)
+    {
+    case Confirmed: return "Confirmed";
+    case Waiting:   return "Waiting";
+    default:        return "Cancelled";
+    }
 }
 
 void Booking::setStatus(BookingStatus newStatus)
