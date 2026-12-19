@@ -1,4 +1,4 @@
-// Owner: Person 3
+// Owner: Aly Ayman
 // Part of the TicketSystem class (its member functions are split over several .cpp files).
 #include "TicketSystem.h"
 
