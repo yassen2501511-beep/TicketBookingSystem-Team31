@@ -1,0 +1,8 @@
+build/
+build_manual/
+cmake-build-*/
+*.user
+*.o
+*.exe
+*.tmp
+ticket_data.txt
