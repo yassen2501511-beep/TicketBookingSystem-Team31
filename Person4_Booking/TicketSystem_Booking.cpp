@@ -2,24 +2,8 @@
 #include "TicketSystem.h"
 using namespace std;
 
-static OperationResult makeResult(bool success, string message)
-{
-    OperationResult result;
-    result.success = success;
-    result.message = message;
-    return result;
-}
-
-static bool hasBar(string text)
-{
-    for (int i = 0; i < (int)text.size(); i++)
-    {
-        if (text[i] == '|')
-            return true;
-    }
-    return false;
-}
-
+// Confirms the booking if the event has a free seat, otherwise adds it to the
+// back of the event's waiting queue. Every check runs before any data changes.
 OperationResult TicketSystem::bookTicket(const string& eventIdIn, const string& customerIdIn,
                                          const string& nameIn, const string& phoneIn)
 {
@@ -28,45 +12,41 @@ OperationResult TicketSystem::bookTicket(const string& eventIdIn, const string& 
     string name = trim(nameIn);
     string phone = trim(phoneIn);
 
-    if (customerId == "" || name == "" || phone == "")
-        return makeResult(false, "Customer ID, name and phone number must not be empty.");
+    if (customerId.empty() || name.empty() || phone.empty())
+        return {false, "Customer ID, name and phone number must not be empty, for example ID S1001, name Ali Hassan, phone 01001234567."};
 
     // '|' is the separator in the save file
-    if (hasBar(customerId) || hasBar(name))
-        return makeResult(false, "Customer ID and name must not contain the '|' character.");
+    if (customerId.find('|') != string::npos || name.find('|') != string::npos)
+        return {false, "Customer ID and name must not contain the '|' character, for example S1001 and Ali Hassan."};
 
     if (!isValidPhone(phone))
-        return makeResult(false, "Phone number is invalid (digits, +, - or spaces, at least 7 digits).");
+        return {false, "Phone number is invalid. Use 7 to 15 digits, with spaces or - allowed and + only at the start, for example 01001234567 or +20 100 123 4567."};
 
     Event* event = findEvent(eventId);
     if (event == nullptr)
-        return makeResult(false, "Event '" + eventId + "' does not exist.");
+        return {false, "Event '" + eventId + "' does not exist."};
 
-    // same customer can't book the same event twice (confirmed or waiting)
+    // Hash map lookup, O(1) average: one active booking per customer per event.
     string key = makeKey(customerId, eventId);
     if (activeBookings.contains(key))
-        return makeResult(false, "Customer '" + customerId + "' already has a booking or waiting request for this event.");
+        return {false, "Customer '" + customerId + "' already has a booking or waiting request for this event."};
 
-    Customer customer(customerId, name, phone);
-    int number = nextBookingNumber;
+    int number = nextBookingNumber++;
     string bookingId = "B" + to_string(number);
-    nextBookingNumber++;
+    BookingStatus status = event->isFull() ? Waiting : Confirmed;
 
-    if (!event->isFull())
+    bookings.insert(bookingId, Booking(bookingId, Customer(customerId, name, phone), eventId, status, number));
+    activeBookings.insert(key, bookingId);
+
+    if (status == Confirmed)
     {
-        // there is a free ticket, so confirm it
-        bookings.insert(bookingId, Booking(bookingId, customer, eventId, Confirmed, number));
-        activeBookings.insert(key, bookingId);
         event->addConfirmed();
-        return makeResult(true, "Booking " + bookingId + " confirmed for " + name + ".");
+        return {true, "Booking " + bookingId + " confirmed for " + name + "."};
     }
 
-    // event is full, so the customer goes to the back of the waiting queue
-    bookings.insert(bookingId, Booking(bookingId, customer, eventId, Waiting, number));
-    activeBookings.insert(key, bookingId);
+    // Full: join the back of the waiting queue (FIFO).
     event->getWaitingList().enqueue(bookingId);
-
     int position = event->getWaitingList().size();
-    return makeResult(true, "Event is full. " + name + " added to the waiting list (position " +
-                      to_string(position) + ", booking " + bookingId + ").");
+    return {true, "Event is full. " + name + " added to the waiting list (position " +
+                  to_string(position) + ", booking " + bookingId + ")."};
 }
