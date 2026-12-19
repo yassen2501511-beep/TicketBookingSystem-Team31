@@ -167,8 +167,8 @@ Step 0: if the system already contains events/bookings -> return false (must loa
         open filename for reading (binary). If it does not exist / cannot be opened -> return false.
         (A missing file is normal on the very first run; the program starts empty.)
 Step 1: read the file line by line. For each line:
-          - strip a trailing '\r' (tolerates CRLF files from Windows editors)
-          - splitLine into parts, trim every part
+          - splitLine into parts, trim every part (trim also removes a trailing '\r'
+            from CRLF files written by Windows editors)
           - skip blank lines
           - EVENT line (exactly 5 parts):
                 keep it only if the ID and name are not empty, the ID is not already
