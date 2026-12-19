@@ -6,6 +6,7 @@
 
 enum BookingStatus { Confirmed, Waiting, Cancelled };
 
+// One booking. A cancelled booking is kept (not deleted) so search still finds it.
 class Booking
 {
 private:
@@ -17,16 +18,17 @@ private:
 
 public:
     Booking();
-    Booking(std::string bookingId, Customer customer, std::string eventId,
+    Booking(const std::string& bookingId, const Customer& customer, const std::string& eventId,
             BookingStatus status, int sequence);
 
-    std::string getBookingId() const;
-    Customer getCustomer() const;
-    std::string getEventId() const;
+    const std::string& getBookingId() const;
+    const Customer& getCustomer() const;
+    const std::string& getEventId() const;
     BookingStatus getStatus() const;
     int getSequence() const;
     std::string getStatusText() const;
 
+    // The only setter: the waiting list code uses it to promote or cancel.
     void setStatus(BookingStatus newStatus);
 };
 
