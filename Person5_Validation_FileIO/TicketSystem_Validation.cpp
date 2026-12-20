@@ -3,9 +3,8 @@
 // They only return true/false; they never modify the system.
 #include "TicketSystem.h"
 #include <cctype>    // isspace
-#include <cstdlib>   // atoi
 #include <ctime>     // time, localtime
-#include <string>
+#include <string>    // string, stoi
 
 using namespace std;
 
@@ -27,13 +26,13 @@ int daysInMonth(int year, int month) {
 // as comparing the dates, so "after today" is just one > check.
 long todayAsNumber() {
     time_t now = time(nullptr);
-    tm today;
-#ifdef _MSC_VER
-    localtime_s(&today, &now);
-#else
-    today = *localtime(&now);
-#endif
-    return (today.tm_year + 1900) * 10000L + (today.tm_mon + 1) * 100L + today.tm_mday;
+    tm today = *localtime(&now);
+
+    int year  = today.tm_year + 1900;
+    int month = today.tm_mon + 1;
+    int day   = today.tm_mday;
+
+    return year * 10000L + month * 100L + day;
 }
 
 } // namespace
@@ -79,24 +78,26 @@ bool TicketSystem::isValidPhone(const string& phone) {
 // 3. strictly after today (today is not enough)
 // On failure, errorMessage is set so addEvent can show it to the user.
 bool TicketSystem::isValidFutureDate(const string& date, string& errorMessage) {
-    // 1. Shape.
-    bool formatOk = (date.size() == 10 && date[4] == '-' && date[7] == '-');
-    for (size_t i = 0; formatOk && i < date.size(); ++i) {
-        if (i != 4 && i != 7 && (date[i] < '0' || date[i] > '9')) formatOk = false;
-    }
-    if (!formatOk) {
-        errorMessage = "Invalid date. Please enter a complete date in the format YYYY-MM-DD (e.g. 2026-12-31).";
+    // 1. Check shape: YYYY-MM-DD
+    if (date.size() != 10 || date[4] != '-' || date[7] != '-') {
+        errorMessage = "Invalid date. Use YYYY-MM-DD (e.g. 2026-12-31).";
         return false;
     }
+    for (size_t i = 0; i < 10; ++i) {
+        if (i != 4 && i != 7 && (date[i] < '0' || date[i] > '9')) {
+            errorMessage = "Invalid date. Use YYYY-MM-DD (e.g. 2026-12-31).";
+            return false;
+        }
+    }
 
-    // The string is in the right shape, so atoi is safe here.
-    int year = atoi(date.substr(0, 4).c_str());
-    int month = atoi(date.substr(5, 2).c_str());
-    int day = atoi(date.substr(8, 2).c_str());
+    // Extract numbers (safe because shape is already verified)
+    int year  = stoi(date.substr(0, 4));
+    int month = stoi(date.substr(5, 2));
+    int day   = stoi(date.substr(8, 2));
 
-    // 2. Real calendar date.
+    // 2. Check real calendar date
     if (year < 1 || month < 1 || month > 12) {
-        errorMessage = "Invalid date. The month must be between 01 and 12 and the year must be valid.";
+        errorMessage = "Invalid date. Month must be between 01 and 12.";
         return false;
     }
     if (day < 1 || day > daysInMonth(year, month)) {
@@ -104,12 +105,12 @@ bool TicketSystem::isValidFutureDate(const string& date, string& errorMessage) {
         return false;
     }
 
-    // 3. After today. <= rejects today and any past date.
-    long todayValue = todayAsNumber();
-    long enteredValue = year * 10000L + month * 100L + day;
-    if (enteredValue <= todayValue) {
-        errorMessage = "Invalid date. The event date must be after today's date.";
+    // 3. Check strictly after today
+    long dateNumber = year * 10000L + month * 100L + day;
+    if (dateNumber <= todayAsNumber()) {
+        errorMessage = "Invalid date. Please enter a future date.";
         return false;
     }
+
     return true;
 }
