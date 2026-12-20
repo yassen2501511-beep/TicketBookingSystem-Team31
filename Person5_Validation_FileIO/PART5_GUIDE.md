@@ -86,7 +86,7 @@ Three checks, each with its own clear error message:
      `2028-02-29` is accepted, `2027-13-01`, `2027-02-00`.
 3. **Strictly after today:** today's local date and the entered date are each converted
    to one number `YYYYMMDD` (e.g. `20261219`). The event is accepted only if
-   `enteredValue > todayValue`. Today and yesterday are rejected; tomorrow is accepted.
+   `dateNumber > todayAsNumber()`. Today and yesterday are rejected; tomorrow is accepted.
 
 Why `YYYYMMDD`? For dates in that form, numeric order is the same as chronological
 order, so no complicated difference calculation is needed. Time cost: **O(1)**.
