@@ -80,12 +80,12 @@ bool TicketSystem::isValidPhone(const string& phone) {
 bool TicketSystem::isValidFutureDate(const string& date, string& errorMessage) {
     // 1. Check shape: YYYY-MM-DD
     if (date.size() != 10 || date[4] != '-' || date[7] != '-') {
-        errorMessage = "Invalid date. Use YYYY-MM-DD (e.g. 2026-12-31).";
+        errorMessage = "Invalid date. Use YYYY-MM-DD (e.g. 2027-03-15).";
         return false;
     }
     for (size_t i = 0; i < 10; ++i) {
         if (i != 4 && i != 7 && (date[i] < '0' || date[i] > '9')) {
-            errorMessage = "Invalid date. Use YYYY-MM-DD (e.g. 2026-12-31).";
+            errorMessage = "Invalid date. Use YYYY-MM-DD (e.g. 2027-03-15).";
             return false;
         }
     }
